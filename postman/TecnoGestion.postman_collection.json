@@ -1,0 +1,318 @@
+{
+  "info": {
+    "name": "TecnoGestión API",
+    "description": "Pruebas de los endpoints. Ejecutar en orden con el backend encendido.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Listar categorías",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Es una lista con id y nombre', () => {",
+              "  pm.expect(datos).to.be.an('array').that.is.not.empty;",
+              "  pm.expect(datos[0]).to.include.keys('id', 'nombre');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/categorias"
+      }
+    },
+    {
+      "name": "02 Crear categoría",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+              "const datos = pm.response.json();",
+              "pm.test('Devuelve el id', () => pm.expect(datos.id).to.be.a('number'));",
+              "pm.collectionVariables.set('categoriaId', datos.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Redes {{$timestamp}}\",\n  \"descripcion\": \"Equipos de red\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/categorias"
+      }
+    },
+    {
+      "name": "03 Crear producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+              "const datos = pm.response.json();",
+              "pm.test('Tiene la estructura esperada', () => pm.expect(datos).to.include.keys('id', 'nombre', 'descripcion', 'precio', 'stock', 'categoria_id', 'categoria'));",
+              "pm.collectionVariables.set('productoId', datos.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Router WiFi\",\n  \"descripcion\": \"Router de doble banda\",\n  \"precio\": 180000,\n  \"stock\": 6,\n  \"categoria_id\": {{categoriaId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "04 Listar productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Incluye el producto creado', () => pm.expect(datos.map(p => p.id)).to.include(Number(pm.collectionVariables.get('productoId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "05 Consultar producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Es el producto creado', () => pm.expect(datos.nombre).to.eql('Router WiFi'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "06 Actualizar producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Guarda los cambios', () => {",
+              "  pm.expect(datos.nombre).to.eql('Router WiFi 6');",
+              "  pm.expect(datos.stock).to.eql(10);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Router WiFi 6\",\n  \"descripcion\": \"Router de doble banda\",\n  \"precio\": 180000,\n  \"stock\": 10,\n  \"categoria_id\": {{categoriaId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "07 Crear producto con datos inválidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+              "const datos = pm.response.json();",
+              "pm.test('Devuelve el mensaje de error', () => pm.expect(datos.error).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"precio\": -5,\n  \"stock\": 1,\n  \"categoria_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "08 Eliminar categoría con productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+              "const datos = pm.response.json();",
+              "pm.test('Devuelve el mensaje de error', () => pm.expect(datos.error).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+      }
+    },
+    {
+      "name": "09 Eliminar producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Confirma la eliminación', () => pm.expect(datos.mensaje).to.eql('Producto eliminado.'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "10 Consultar producto eliminado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+              "const datos = pm.response.json();",
+              "pm.test('Devuelve el mensaje de error', () => pm.expect(datos.error).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "11 Eliminar categoría",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "const datos = pm.response.json();",
+              "pm.test('Confirma la eliminación', () => pm.expect(datos.mensaje).to.eql('Categoría eliminada.'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "categoriaId",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    }
+  ]
+}
